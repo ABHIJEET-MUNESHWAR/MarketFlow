@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "MarketFlow — Settlement Pipeline",
+    "description": "GraphQL API for the MarketFlow post-trade netting & settlement service. Set baseUrl to your instance (default http://localhost:8082). Run the ingest requests, then obligations, then runSettlement.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8082" },
+    { "key": "settlementDate", "value": "2026-07-20" }
+  ],
+  "item": [
+    {
+      "name": "ingestTrade (A BUY 10 @ 100)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { ingestTrade(account: \\\"A\\\", symbol: \\\"AAPL\\\", side: \\\"BUY\\\", quantity: \\\"10\\\", price: \\\"100.00\\\", settlementDate: \\\"{{settlementDate}}\\\") { tradeId idempotent } }\"}"
+        }
+      }
+    },
+    {
+      "name": "ingestTrade (A SELL 4 @ 110)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { ingestTrade(account: \\\"A\\\", symbol: \\\"AAPL\\\", side: \\\"SELL\\\", quantity: \\\"4\\\", price: \\\"110.00\\\", settlementDate: \\\"{{settlementDate}}\\\") { tradeId } }\"}"
+        }
+      }
+    },
+    {
+      "name": "ingestTrade (B BUY 6 @ 100)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { ingestTrade(account: \\\"B\\\", symbol: \\\"AAPL\\\", side: \\\"BUY\\\", quantity: \\\"6\\\", price: \\\"100.00\\\", settlementDate: \\\"{{settlementDate}}\\\") { tradeId } }\"}"
+        }
+      }
+    },
+    {
+      "name": "obligations (netting preview)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { obligations(settlementDate: \\\"{{settlementDate}}\\\") { account symbol netQty netCash } }\"}"
+        }
+      }
+    },
+    {
+      "name": "runSettlement (parallel batch)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { runSettlement(settlementDate: \\\"{{settlementDate}}\\\") { obligations instructions settled failed results { account symbol status attempts } } }\"}"
+        }
+      }
+    },
+    {
+      "name": "instructions (recent)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { instructions(limit: 20) { id account symbol status netQty netCash attempts failureReason } }\"}"
+        }
+      }
+    },
+    {
+      "name": "predictBreaks (AI advisory)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { predictBreaks(limit: 20) { instructionId probability reason } }\"}"
+        }
+      }
+    },
+    {
+      "name": "stats",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { stats { trades instructions pending submitted settled failed } }\"}"
+        }
+      }
+    },
+    {
+      "name": "health (GraphQL)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] },
+        "body": { "mode": "raw", "raw": "{\"query\":\"query { health { status breaker } }\"}" }
+      }
+    },
+    {
+      "name": "healthz (liveness)",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/healthz", "host": ["{{baseUrl}}"], "path": ["healthz"] } }
+    },
+    {
+      "name": "metrics (Prometheus)",
+      "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/metrics", "host": ["{{baseUrl}}"], "path": ["metrics"] } }
+    }
+  ]
+}

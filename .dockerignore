@@ -1,0 +1,10 @@
+.git
+.github
+bin
+*.md
+coverage.out
+coverage.html
+monitoring
+postman
+Makefile
+docker-compose.yml

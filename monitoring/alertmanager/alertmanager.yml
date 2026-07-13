@@ -1,0 +1,19 @@
+route:
+  receiver: default
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 3h
+
+receivers:
+  - name: default
+    # Wire a real integration here (Slack/PagerDuty/OpsGenie). Left empty so the
+    # stack boots without external secrets.
+    webhook_configs:
+      - url: "http://localhost:5001/"
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers: ['severity="critical"']
+    target_matchers: ['severity="warning"']
+    equal: ["alertname"]

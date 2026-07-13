@@ -1,0 +1,29 @@
+groups:
+  - name: marketflow
+    rules:
+      - alert: SettlementFailureRateHigh
+        expr: |
+          sum(rate(marketflow_failed_total[10m]))
+            / (sum(rate(marketflow_settled_total[10m])) + sum(rate(marketflow_failed_total[10m]))) > 0.1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 10% of settlement instructions are failing"
+          description: "Investigate the settlement rail or the circuit-breaker state."
+
+      - alert: SettlementBatchLatencyHigh
+        expr: histogram_quantile(0.99, sum(rate(marketflow_settlement_batch_seconds_bucket[5m])) by (le)) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p99 settlement batch latency above 1s"
+
+      - alert: NoSettlementActivity
+        expr: sum(increase(marketflow_settled_total[30m])) == 0 and sum(increase(marketflow_trades_ingested_total[30m])) > 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Trades ingested but nothing settled in 30m"
