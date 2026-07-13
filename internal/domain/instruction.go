@@ -108,15 +108,29 @@ func (i *SettlementInstruction) Fail(reason string, now time.Time) error {
 	return nil
 }
 
-// Getters.
-func (i *SettlementInstruction) ID() string                       { return i.id }
+// ID returns the instruction id.
+func (i *SettlementInstruction) ID() string { return i.id }
+
+// Obligation returns the underlying settlement obligation.
 func (i *SettlementInstruction) Obligation() SettlementObligation { return i.obligation }
-func (i *SettlementInstruction) Status() InstructionStatus        { return i.status }
-func (i *SettlementInstruction) Attempts() int                    { return i.attempts }
-func (i *SettlementInstruction) FailureReason() string            { return i.failureReason }
-func (i *SettlementInstruction) Version() int                     { return i.version }
-func (i *SettlementInstruction) CreatedAt() time.Time             { return i.createdAt }
-func (i *SettlementInstruction) UpdatedAt() time.Time             { return i.updatedAt }
+
+// Status returns the current instruction status.
+func (i *SettlementInstruction) Status() InstructionStatus { return i.status }
+
+// Attempts returns the number of rail submission attempts.
+func (i *SettlementInstruction) Attempts() int { return i.attempts }
+
+// FailureReason returns the last failure reason (empty if none).
+func (i *SettlementInstruction) FailureReason() string { return i.failureReason }
+
+// Version returns the optimistic-concurrency version.
+func (i *SettlementInstruction) Version() int { return i.version }
+
+// CreatedAt returns the creation timestamp.
+func (i *SettlementInstruction) CreatedAt() time.Time { return i.createdAt }
+
+// UpdatedAt returns the last-update timestamp.
+func (i *SettlementInstruction) UpdatedAt() time.Time { return i.updatedAt }
 
 // InstructionSnapshot is a flat, copyable representation for persistence.
 type InstructionSnapshot struct {

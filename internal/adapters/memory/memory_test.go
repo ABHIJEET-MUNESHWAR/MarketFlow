@@ -85,8 +85,11 @@ func TestSimulatedRail(t *testing.T) {
 		t.Fatalf("healthy submit: %v", err)
 	}
 	r.FailFirst(2)
-	if r.Submit(context.Background(), i) == nil || r.Submit(context.Background(), i) == nil {
-		t.Fatal("first two submits should fail")
+	if r.Submit(context.Background(), i) == nil {
+		t.Fatal("first submit should fail")
+	}
+	if r.Submit(context.Background(), i) == nil {
+		t.Fatal("second submit should fail")
 	}
 	if err := r.Submit(context.Background(), i); err != nil {
 		t.Fatalf("third submit should succeed: %v", err)
